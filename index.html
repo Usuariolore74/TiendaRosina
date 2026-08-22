@@ -560,8 +560,11 @@
 const SUPABASE_URL = 'https://bfsshfsjmpojitbgueyj.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmc3NoZnNqbXBvaml0Ymd1ZXlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwOTY5NDYsImV4cCI6MjEwMjY3Mjk0Nn0.kSJcR6OyVGyss7HS_IBkMTsapga9U09Gvqemzf5T408';
 
-// Cambiá esta dirección por la real de tu local — el texto y el mapa se actualizan solos.
-const STORE_ADDRESS = 'Av. Gral. San Martín 2836, B1752AAT Gran Buenos Aires, Provincia de Buenos Aires';
+// Cambiá esta dirección por la real de tu local — el texto se actualiza solo.
+const STORE_ADDRESS = 'Av. Gral. San Martín 2836, Lomas del Mirador, Buenos Aires, Argentina';
+// Coordenadas exactas del local, para que el mapa no falle. Si mudás el local, buscá las nuevas en Google Maps (clic derecho sobre el punto → "¿Qué hay aquí?").
+const STORE_LAT = -34.6642336;
+const STORE_LNG = -58.5388703;
 
 // Configuración de EmailJS (emailjs.com) para el aviso de pedidos
 const EMAILJS_PUBLIC_KEY = 'TU_EMAILJS_PUBLIC_KEY';
@@ -1228,7 +1231,7 @@ productForm.addEventListener('submit', async (e) => {
 
 function initStoreInfo(){
   document.getElementById('storeAddressText').textContent = '📍 ' + STORE_ADDRESS;
-  document.getElementById('storeMap').src = 'https://maps.google.com/maps?q=' + encodeURIComponent(STORE_ADDRESS) + '&output=embed';
+  document.getElementById('storeMap').src = 'https://maps.google.com/maps?q=' + STORE_LAT + ',' + STORE_LNG + '&z=16&output=embed';
 }
 
 resetForm();

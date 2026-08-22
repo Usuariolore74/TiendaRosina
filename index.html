@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Andén — Zapatos y Ropa</title>
+<title>Calzados Ifratelli</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   :root{
     --paper:#F2EEE3;
@@ -148,6 +149,7 @@
   .prod-desc{font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;line-height:1.4;}
   .price-row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
   .price{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:16px;}
+  .price-consult{font-size:12.5px;font-style:italic;color:var(--ink-soft);font-weight:500;}
   .add-btn{
     background:var(--mustard);border:1.5px solid var(--ink);
     color:var(--ink);font-family:'IBM Plex Mono',monospace;
@@ -374,7 +376,7 @@
 <div class="header-bar">
   <header>
     <div class="brand">
-      <span class="brand-a">Andén</span><span class="brand-b">Calzados</span>
+      <span class="brand-a">Calzados</span><span class="brand-b">Ifratelli</span>
     </div>
     <nav class="main-nav">
       <a href="#top">Inicio</a>
@@ -425,6 +427,10 @@
           <div class="field">
             <label>Precio (ARS)</label>
             <input type="number" id="f_price" placeholder="54999" min="0" step="1">
+            <label style="display:flex;align-items:center;gap:6px;margin-top:8px;text-transform:none;font-size:12px;">
+              <input type="checkbox" id="f_noPrice" style="width:auto;">
+              Sin precio (mostrar "Consultar precio")
+            </label>
             <div class="field-error" id="err_price"></div>
           </div>
           <div class="field">
@@ -479,22 +485,22 @@
     <div class="footer-grid">
       <div class="footer-about">
         <h4>Quiénes somos</h4>
-        <p>Contá acá tu historia: hace cuánto están en el rubro, qué los distingue, tu compromiso con la calidad y el precio. Reemplazá este texto por el tuyo.</p>
+        <p>Con más de 35 años en el rubro de calzado e indumentaria, con el compromiso y la cercanía de ser atendidos por sus propios dueños. Brindando calidad y variedad en los productos y asesoramiento tanto para compras minoristas como mayoristas que buscan potenciar su negocio con un proveedor de confianza.</p>
         <div class="footer-social">
-          <a href="#" title="Facebook">f</a>
+          <a href="https://www.facebook.com/ifratelli" target="_blank" rel="noopener" title="Facebook">f</a>
           <a href="#" title="Instagram">ig</a>
         </div>
       </div>
       <div class="footer-contact" id="contacto">
         <h4>Contacto</h4>
         <div id="storeAddressText">📍 Tu dirección 1234, Tu ciudad</div>
-        <div>💬 <a href="https://wa.me/5491100000000" target="_blank" rel="noopener">WhatsApp: 11 0000-0000</a></div>
-        <div>✉️ <a href="mailto:info@tutienda.com">info@tutienda.com</a></div>
+        <div>💬 <a href="https://wa.me/5491136067495" target="_blank" rel="noopener">WhatsApp: 15-3606-7495</a></div>
+        <div>✉️ <a href="mailto:calzadosifratelli@gmail.com">calzadosifratelli@gmail.com</a></div>
         <iframe id="storeMap" style="width:100%;height:180px;border:1.5px solid var(--ink);border-radius:6px;margin-top:12px;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 Andén — Zapatos y Ropa</span>
+      <span>© 2026 Calzados Ifratelli</span>
       <a href="#" id="adminAccessLink">·</a>
     </div>
   </footer>
@@ -530,6 +536,15 @@
   </div>
   <div class="drawer-items" id="drawerItems"></div>
   <div class="drawer-foot">
+    <div class="field">
+      <label>Tu email</label>
+      <input type="email" id="checkoutEmail" placeholder="tu@email.com">
+    </div>
+    <div class="field">
+      <label>Tu celular</label>
+      <input type="tel" id="checkoutPhone" placeholder="11 0000-0000">
+    </div>
+    <div class="field-error" id="err_checkout"></div>
     <div class="total-row"><span>Total</span><span id="totalAmount">$0</span></div>
     <button class="checkout-btn" id="checkoutBtn" disabled>Finalizar compra</button>
   </div>
@@ -546,7 +561,15 @@ const SUPABASE_URL = 'https://bfsshfsjmpojitbgueyj.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmc3NoZnNqbXBvaml0Ymd1ZXlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwOTY5NDYsImV4cCI6MjEwMjY3Mjk0Nn0.kSJcR6OyVGyss7HS_IBkMTsapga9U09Gvqemzf5T408';
 
 // Cambiá esta dirección por la real de tu local — el texto y el mapa se actualizan solos.
-const STORE_ADDRESS = 'Av. Gral San martin 2836 lomas del mirador, Buenos Aires';
+const STORE_ADDRESS = 'Av. Gral. San Martín 2836, B1752AAT Gran Buenos Aires, Provincia de Buenos Aires';
+
+// Configuración de EmailJS (emailjs.com) para el aviso de pedidos
+const EMAILJS_PUBLIC_KEY = 'TU_EMAILJS_PUBLIC_KEY';
+const EMAILJS_SERVICE_ID = 'TU_EMAILJS_SERVICE_ID';
+const EMAILJS_TEMPLATE_ID = 'TU_EMAILJS_TEMPLATE_ID';
+const STORE_OWNER_EMAIL = 'lorelongo05@gmail.com';
+
+if(window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: false } // por seguridad, no guarda sesión en el navegador
@@ -561,7 +584,7 @@ function fromRow(row){
     name: row.nombre,
     cat: row.categoria,
     desc: row.descripcion,
-    price: Number(row.precio),
+    price: row.precio === null || row.precio === undefined ? null : Number(row.precio),
     icon: row.icono,
     photo: row.foto_url,
   };
@@ -623,13 +646,17 @@ function renderGrid(){
       <p class="prod-desc">${p.desc}</p>
       <div class="dashes"></div>
       <div class="price-row">
-        <span class="price">${money(p.price)}</span>
-        <button class="add-btn" data-id="${p.id}">Agregar</button>
+        ${p.price === null
+          ? `<span class="price price-consult">Consultar precio</span>
+             <a class="add-btn" href="https://wa.me/5491136067495?text=${encodeURIComponent('Hola! Quería consultar el precio de: ' + p.name)}" target="_blank" rel="noopener">Consultar</a>`
+          : `<span class="price">${money(p.price)}</span>
+             <button class="add-btn" data-id="${p.id}">Agregar</button>`
+        }
       </div>
     </div>
   `).join('');
 
-  grid.querySelectorAll('.add-btn').forEach(btn => {
+  grid.querySelectorAll('.add-btn[data-id]').forEach(btn => {
     btn.addEventListener('click', () => addToCart(parseInt(btn.dataset.id)));
   });
 }
@@ -715,11 +742,125 @@ function closeDrawer(){
   overlay.classList.remove('open');
 }
 
-checkoutBtn.addEventListener('click', () => {
-  showToast('¡Pedido confirmado! Gracias por tu compra.');
-  cart = {};
-  updateCartUI();
-  closeDrawer();
+/* ---------- Imagen del pedido (ticket) ---------- */
+function buildOrderImage(){
+  const ids = Object.keys(cart);
+  const lineHeight = 22;
+  const canvas = document.createElement('canvas');
+  const width = 380;
+  const height = 150 + ids.length * lineHeight + 60;
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#FBF9F3';
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = '#211F1A';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(6, 6, width - 12, height - 12);
+
+  ctx.fillStyle = '#211F1A';
+  ctx.font = 'bold 18px monospace';
+  ctx.fillText('ANDÉN — PEDIDO', 24, 40);
+  ctx.font = '11px monospace';
+  ctx.fillStyle = '#5B584E';
+  ctx.fillText(new Date().toLocaleString('es-AR'), 24, 58);
+
+  ctx.strokeStyle = '#C9C2AE';
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath();
+  ctx.moveTo(24, 70);
+  ctx.lineTo(width - 24, 70);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  let y = 92;
+  ctx.font = '13px monospace';
+  ids.forEach(id => {
+    const p = PRODUCTS.find(x => x.id == id);
+    const qty = cart[id];
+    ctx.fillStyle = '#211F1A';
+    ctx.fillText(`${qty} x ${p.name}`.slice(0, 34), 24, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(money(p.price * qty), width - 24, y);
+    ctx.textAlign = 'left';
+    y += lineHeight;
+  });
+
+  ctx.strokeStyle = '#211F1A';
+  ctx.beginPath();
+  ctx.moveTo(24, y + 6);
+  ctx.lineTo(width - 24, y + 6);
+  ctx.stroke();
+
+  const total = ids.reduce((sum, id) => sum + PRODUCTS.find(x => x.id == id).price * cart[id], 0);
+  ctx.font = 'bold 15px monospace';
+  ctx.fillText('TOTAL', 24, y + 30);
+  ctx.textAlign = 'right';
+  ctx.fillText(money(total), width - 24, y + 30);
+  ctx.textAlign = 'left';
+
+  return canvas.toDataURL('image/png');
+}
+
+function buildOrderDetailsText(){
+  const ids = Object.keys(cart);
+  return ids.map(id => {
+    const p = PRODUCTS.find(x => x.id == id);
+    return `${cart[id]} x ${p.name} — ${money(p.price * cart[id])}`;
+  }).join('\n');
+}
+
+const checkoutEmail = document.getElementById('checkoutEmail');
+const checkoutPhone = document.getElementById('checkoutPhone');
+const errCheckout = document.getElementById('err_checkout');
+
+checkoutBtn.addEventListener('click', async () => {
+  errCheckout.textContent = '';
+  const email = checkoutEmail.value.trim();
+  const phone = checkoutPhone.value.trim();
+
+  if(!email || !email.includes('@')){
+    errCheckout.textContent = 'Ingresá un email válido.';
+    return;
+  }
+  if(!phone){
+    errCheckout.textContent = 'Ingresá tu celular.';
+    return;
+  }
+
+  const ids = Object.keys(cart);
+  const total = ids.reduce((sum, id) => sum + PRODUCTS.find(x => x.id == id).price * cart[id], 0);
+
+  checkoutBtn.disabled = true;
+  checkoutBtn.textContent = 'Enviando pedido...';
+
+  try{
+    const orderImage = buildOrderImage();
+    const orderDetails = buildOrderDetailsText();
+
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email: STORE_OWNER_EMAIL,
+      customer_email: email,
+      customer_phone: phone,
+      order_total: money(total),
+      order_details: orderDetails,
+      order_image: orderImage,
+    });
+
+    showToast('¡Pedido confirmado! Gracias por tu compra.');
+    cart = {};
+    checkoutEmail.value = '';
+    checkoutPhone.value = '';
+    updateCartUI();
+    closeDrawer();
+  } catch(err){
+    console.error(err);
+    errCheckout.textContent = 'No se pudo enviar el pedido. Intentá de nuevo en un momento.';
+  } finally {
+    checkoutBtn.disabled = false;
+    checkoutBtn.textContent = 'Finalizar compra';
+  }
 });
 
 document.getElementById('filters').addEventListener('click', (e) => {
@@ -801,6 +942,15 @@ const f_name = document.getElementById('f_name');
 const f_cat = document.getElementById('f_cat');
 const f_desc = document.getElementById('f_desc');
 const f_price = document.getElementById('f_price');
+const f_noPrice = document.getElementById('f_noPrice');
+
+f_noPrice.addEventListener('change', () => {
+  f_price.disabled = f_noPrice.checked;
+  if(f_noPrice.checked){
+    f_price.value = '';
+    err_price.textContent = '';
+  }
+});
 const f_icon = document.getElementById('f_icon');
 const f_photo = document.getElementById('f_photo');
 const photoBtn = document.getElementById('photoBtn');
@@ -919,6 +1069,7 @@ function resetForm(){
   currentPhotoFile = null;
   existingPhotoUrl = null;
   productForm.reset();
+  f_price.disabled = false;
   if(CATEGORIES.length) f_cat.value = CATEGORIES[0].nombre;
   err_name.textContent = '';
   err_price.textContent = '';
@@ -940,7 +1091,7 @@ function renderAdminTable(){
       <td class="icon-cell">${p.photo ? `<img src="${p.photo}" alt="${p.name}" style="width:28px;height:28px;object-fit:cover;border-radius:3px;">` : (p.icon || '•')}</td>
       <td>${p.name}</td>
       <td style="text-transform:capitalize;">${p.cat}</td>
-      <td class="price-cell">${money(p.price)}</td>
+      <td class="price-cell">${p.price === null ? '<span style="color:var(--ink-soft);font-weight:400;font-style:italic;">Sin precio</span>' : money(p.price)}</td>
       <td>
         <div class="row-actions">
           <button class="row-btn" data-action="edit" data-id="${p.id}">Editar</button>
@@ -966,7 +1117,15 @@ function startEdit(id){
   f_name.value = p.name;
   f_cat.value = p.cat;
   f_desc.value = p.desc;
-  f_price.value = p.price;
+  if(p.price === null){
+    f_price.value = '';
+    f_noPrice.checked = true;
+    f_price.disabled = true;
+  } else {
+    f_price.value = p.price;
+    f_noPrice.checked = false;
+    f_price.disabled = false;
+  }
   f_icon.value = p.icon;
   existingPhotoUrl = p.photo || null;
   currentPhotoFile = null;
@@ -1021,8 +1180,8 @@ productForm.addEventListener('submit', async (e) => {
     err_name.textContent = 'Ingresá un nombre.';
     valid = false;
   }
-  if(!priceVal || isNaN(priceVal) || Number(priceVal) <= 0){
-    err_price.textContent = 'Ingresá un precio válido.';
+  if(!f_noPrice.checked && (!priceVal || isNaN(priceVal) || Number(priceVal) <= 0)){
+    err_price.textContent = 'Ingresá un precio válido, o tildá "Sin precio".';
     valid = false;
   }
   if(!valid) return;
@@ -1040,7 +1199,7 @@ productForm.addEventListener('submit', async (e) => {
       nombre: name,
       categoria: f_cat.value,
       descripcion: f_desc.value.trim(),
-      precio: Math.round(Number(priceVal)),
+      precio: f_noPrice.checked ? null : Math.round(Number(priceVal)),
       icono: f_icon.value.trim() || (f_cat.value === 'zapatos' ? '👟' : '👕'),
       foto_url: photoUrl,
     };
